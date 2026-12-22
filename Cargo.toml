@@ -1,0 +1,39 @@
+[workspace]
+resolver = "3"
+members = [
+    "xmss-signer",
+    "xmss-stark-prover",
+    "tools/bench",
+    "third_party/leanvm-prover/crates/*",
+]
+default-members = ["xmss-signer", "xmss-stark-prover"]
+
+# The vendored leanVM prover crates (third_party/leanvm-prover) inherit these.
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+
+[workspace.lints.clippy]
+needless_range_loop = "allow"
+too_many_arguments = "allow"
+
+[workspace.dependencies]
+verifier = { path = "third_party/leanvm-prover/crates/verifier" }
+keccak256 = { path = "third_party/leanvm-prover/crates/keccak256" }
+fiat_shamir_prover = { path = "third_party/leanvm-prover/crates/fiat_shamir_prover" }
+fs6 = { path = "third_party/leanvm-prover/crates/fs6" }
+tracing = { path = "third_party/leanvm-prover/crates/tracing" }
+
+# Profiles apply to every member; Cargo only reads them here.
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+
+[profile.bench]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+
+[profile.test]
+opt-level = 3
