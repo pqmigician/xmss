@@ -1,6 +1,6 @@
 # 0001 — XMSS parameter set: XMSSMT-SHAKE_40/2_256
 
-- **Status:** accepted
+- **Status:** superseded by [0004](0004-fips-parameter-set.md) (XMSSMT-SHAKE256_40/2_256, the NIST SP 800-208 counterpart)
 - **Date:** 2026-12-22
 - **Library:** `xmss-signer` (this workspace)
 

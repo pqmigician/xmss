@@ -5,7 +5,8 @@ Every number here was measured on one Apple M4 Pro (10 performance + 4 efficienc
 [`tools/bench/results/`](../tools/bench/results). The decision records explain the choices:
 [0001](decisions/0001-xmss-parameter-set.md) (XMSSMT-SHAKE_40/2_256),
 [0002](decisions/0002-stark-prover-backend.md) (proof backend),
-[0003](decisions/0003-custom-parameter-set-32-2.md) (custom XMSSMT-SHAKE_32/2_256).
+[0003](decisions/0003-custom-parameter-set-32-2.md) (custom XMSSMT-SHAKE_32/2_256, not adopted),
+[0004](decisions/0004-fips-parameter-set.md) (**chosen: XMSSMT-SHAKE256_40/2_256**, NIST SP 800-208).
 
 ## Summary
 

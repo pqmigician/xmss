@@ -3,7 +3,7 @@
 - **Status:** accepted (prover v1; recursion out of scope)
 - **Date:** 2026-12-22
 - **Crate:** `xmss-stark-prover`, on `third_party/leanvm-prover`
-- **Builds on:** [0001](0001-xmss-parameter-set.md) (XMSSMT-SHAKE_40/2_256)
+- **Builds on:** [0001](0001-xmss-parameter-set.md) (XMSSMT-SHAKE_40/2_256); unchanged for [0004](0004-fips-parameter-set.md)'s SHAKE256 set, which proves at the same speed
 
 ## Decision
 

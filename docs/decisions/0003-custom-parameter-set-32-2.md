@@ -1,6 +1,6 @@
 # 0003: Custom parameter set XMSSMT-SHAKE_32/2_256
 
-- **Status:** proposed (requested as an alternative to [0001](0001-xmss-parameter-set.md))
+- **Status:** not adopted; [0004](0004-fips-parameter-set.md) chose the standard XMSSMT-SHAKE256_40/2_256
 - **Date:** 2026-12-22
 - **Library:** `xmss-signer`, `xmss-stark-prover` (this workspace)
 

@@ -324,4 +324,4 @@ reproduces the entries of `tests/data/kat.txt`.
 Benchmarks live in [`tools/bench/`](../tools/bench), the C reference harnesses in
 [`tools/reference/`](../tools/reference), and decision records in
 [`docs/decisions/`](../docs/decisions), for example
-[0001: choice of XMSSMT-SHAKE_40/2_256](../docs/decisions/0001-xmss-parameter-set.md).
+[0004: choice of XMSSMT-SHAKE256_40/2_256](../docs/decisions/0004-fips-parameter-set.md) (superseding [0001](../docs/decisions/0001-xmss-parameter-set.md)).
