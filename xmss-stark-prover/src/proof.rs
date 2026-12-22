@@ -31,6 +31,8 @@ pub enum Error {
     InvalidProof(String),
     /// No signature to prove.
     Empty,
+    /// Not even the first signature fits in the requested number of permutations.
+    BatchTooSmall,
 }
 
 impl std::fmt::Display for Error {
@@ -40,6 +42,7 @@ impl std::fmt::Display for Error {
             Error::InvalidSignature => write!(f, "invalid signature"),
             Error::InvalidProof(why) => write!(f, "invalid proof: {why}"),
             Error::Empty => write!(f, "no signature to prove"),
+            Error::BatchTooSmall => write!(f, "the first signature does not fit in the batch"),
         }
     }
 }
@@ -106,7 +109,10 @@ pub struct ProveTimings {
 }
 
 fn check_params(params: Params) -> Result<(), Error> {
-    let one_permutation = matches!(params.hash(), HashFunction::Shake128 | HashFunction::Shake256_256);
+    let one_permutation = matches!(
+        params.hash(),
+        HashFunction::Shake128 | HashFunction::Shake256_256
+    );
     if !one_permutation || params.n() != 32 {
         return Err(Error::UnsupportedParams(params.name()));
     }
@@ -159,8 +165,32 @@ pub fn prove(
 }
 
 /// Prove a batch of signatures in one proof. Returns the statements, in order, and the timings.
+///
+/// The batch is padded to the next power of two of permutations (at least 2^10); [`prove_filled`] fills
+/// that space instead.
 pub fn prove_batch(
     items: &[(&VerifyingKey, &[u8], &[u8])],
+) -> Result<(Vec<Statement>, Proof, ProveTimings), Error> {
+    prove_traced(items, usize::MAX)
+}
+
+/// Prove as many of `items` as fit, in order, in one proof of at most `2^log_rows` Keccak-f permutations.
+///
+/// A signature costs about 3,800 permutations (two layers; the exact count depends on its message digest),
+/// and a batch is padded to a power of two anyway, so filling it proves more signatures for the same time.
+/// Returns the statements of the signatures proved: a prefix of `items`. Pass more items than fit, and
+/// prove the rest in the next batch.
+pub fn prove_filled(
+    items: &[(&VerifyingKey, &[u8], &[u8])],
+    log_rows: u32,
+) -> Result<(Vec<Statement>, Proof, ProveTimings), Error> {
+    prove_traced(items, 1usize.checked_shl(log_rows).unwrap_or(usize::MAX))
+}
+
+/// Traces `items` in order until the next signature would take the circuit past `max_rows`, and proves them.
+fn prove_traced(
+    items: &[(&VerifyingKey, &[u8], &[u8])],
+    max_rows: usize,
 ) -> Result<(Vec<Statement>, Proof, ProveTimings), Error> {
     if items.is_empty() {
         return Err(Error::Empty);
@@ -194,7 +224,12 @@ pub fn prove_batch(
             roots: vec![root],
             sig: Some(&signature[ib + 32..]),
         };
+        let before = circuit.rows.len();
         let roots = add_signature(&mut circuit, &trace).ok_or(Error::InvalidSignature)?;
+        if circuit.rows.len() > max_rows {
+            circuit.truncate(before);
+            break;
+        }
         statements.push(Statement {
             params,
             root,
@@ -204,6 +239,9 @@ pub fn prove_batch(
             randomness,
             layer_roots: roots[..roots.len() - 1].to_vec(),
         });
+    }
+    if statements.is_empty() {
+        return Err(Error::BatchTooSmall);
     }
     circuit.check_complete();
     timings.trace = t.elapsed().as_secs_f64();

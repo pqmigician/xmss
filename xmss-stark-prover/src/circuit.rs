@@ -266,6 +266,15 @@ impl Circuit {
         self.h(key, bm0, bm1, l, r)
     }
 
+    /// Drops every row from `rows` on. A signature's rows are contiguous and its digests are used only within
+    /// them, so truncating to the length before [`add_signature`] removes that signature exactly.
+    pub fn truncate(&mut self, rows: usize) {
+        self.rows.truncate(rows);
+        self.uses.truncate(rows);
+        self.inputs.truncate(rows);
+        self.digests.truncate(rows);
+    }
+
     /// The circuit is complete: every digest has its use.
     pub fn check_complete(&self) {
         assert!(

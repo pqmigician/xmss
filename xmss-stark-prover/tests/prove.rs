@@ -2,7 +2,9 @@
 
 use xmss_signer::params::*;
 use xmss_signer::{CacheLevel, Params, SigningKey, VerifyingKey};
-use xmss_stark_prover::{Error, Proof, Statement, prove, prove_batch, verify, verify_batch};
+use xmss_stark_prover::{
+    Error, Proof, Statement, prove, prove_batch, prove_filled, verify, verify_batch,
+};
 
 fn key(params: Params, start: u64) -> (SigningKey, VerifyingKey) {
     let seed: Vec<u8> = (0..params.seed_bytes())
@@ -159,11 +161,43 @@ fn sp800_208_shake256() {
     // A batch mixing SHAKE128 and SHAKE256 sets.
     let (mut a, va) = key(XMSSMT_SHAKE_20_2_256, 1);
     let (mut b, vb) = key(XMSSMT_SHAKE256_20_2_256, 2);
-    let (sa, sb) = (a.sign(b"a").unwrap().into_bytes(), b.sign(b"b").unwrap().into_bytes());
+    let (sa, sb) = (
+        a.sign(b"a").unwrap().into_bytes(),
+        b.sign(b"b").unwrap().into_bytes(),
+    );
     let (st, proof, _) = prove_batch(&[(&va, b"a", &sa), (&vb, b"b", &sb)]).unwrap();
     verify_batch(&st, &proof).unwrap();
     // A SHAKE128 statement relabelled as SHAKE256 fails.
     let mut wrong = st.clone();
     wrong[0].params = XMSSMT_SHAKE256_20_2_256;
     assert!(verify_batch(&wrong, &proof).is_err());
+}
+
+/// `prove_filled` takes the longest prefix that fits in the power of two, and proves it.
+#[test]
+fn filled_batch() {
+    let (mut sk, vk) = key(XMSSMT_SHAKE256_20_2_256, 9);
+    let msgs: Vec<Vec<u8>> = (0..4).map(|i| format!("fill {i}").into_bytes()).collect();
+    let sigs: Vec<Vec<u8>> = msgs
+        .iter()
+        .map(|m| sk.sign(m).unwrap().into_bytes())
+        .collect();
+    let items: Vec<_> = msgs
+        .iter()
+        .zip(&sigs)
+        .map(|(m, s)| (&vk, &m[..], &s[..]))
+        .collect();
+    // About 3,800 permutations a signature: two fit in 2^13, not three.
+    let (st, proof, t) = prove_filled(&items, 13).unwrap();
+    assert_eq!(st.len(), 2);
+    assert!(t.rows <= 1 << 13 && t.instances == 1 << 13);
+    verify_batch(&st, &proof).unwrap();
+    assert_eq!(st[1].message, msgs[1]);
+    // The same prefix through prove_batch gives the same statements.
+    let (st2, _, t2) = prove_batch(&items[..2]).unwrap();
+    assert_eq!((st2, t2.rows), (st, t.rows));
+    // Not even one signature fits in 2^11.
+    assert_eq!(prove_filled(&items, 11).unwrap_err(), Error::BatchTooSmall);
+    // Everything fits in 2^15.
+    assert_eq!(prove_filled(&items, 15).unwrap().0.len(), 4);
 }

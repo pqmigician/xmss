@@ -20,7 +20,9 @@ mod proof;
 mod shake;
 mod wiring;
 
-pub use proof::{Error, Proof, ProveTimings, Statement, prove, prove_batch, verify, verify_batch};
+pub use proof::{
+    Error, Proof, ProveTimings, Statement, prove, prove_batch, prove_filled, verify, verify_batch,
+};
 
 use xmss_signer::{HashFunction, Params};
 
