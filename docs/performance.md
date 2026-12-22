@@ -88,6 +88,21 @@ Where the time goes at 128 signatures (40/2):
 |---:|---:|---:|---:|---:|---:|
 | 84 ms | 64 ms | 84 ms | 573 ms | 132 ms | 111 ms |
 
+**Filling the power of two** (`prove_filled`, XMSSMT-SHAKE256_40/2_256). A batch is
+padded to a power of two of permutations, so 128 signatures leave 8% of 2^19 empty.
+Filling it fits 138 signatures, but saves only 1.5% per signature: the prover's time
+follows the real permutation count, not the padded size (GKR 571 ms for 128 signatures,
+614 ms for 138).
+
+| permutations | signatures | prove | per signature | proving rate |
+|---:|---:|---:|---:|---:|
+| 2^16 | 17 | 167 ms | 9.81 ms | 102 /s |
+| 2^17 | 34 | 311 ms | 9.15 ms | 109 /s |
+| 2^18 | 69 | 577 ms | 8.37 ms | 120 /s |
+| 2^19 (128 signatures, not filled) | 128 | 1.05 s | 8.20 ms | 122 /s |
+| 2^19 | 138 | 1.11 s | 8.08 ms | 124 /s |
+| 2^20 | 277 | 2.19 s | 7.89 ms | 127 /s |
+
 **Raw Keccak batch speed** (no XMSS wiring): 2^13 permutations in 33 ms, 2^18 in 0.41 s
 (about 640,000 per second).
 
@@ -95,7 +110,7 @@ Where the time goes at 128 signatures (40/2):
 - The verifier rebuilds the wiring, about 1.5 µs per permutation, so it is slower than
   native verification. It is not succinct yet.
 - The leaf index and each layer's root are public.
-- Only the SHAKE128 sets with `n = 32` are supported.
+- Only the SHAKE sets with `n = 32` are supported (RFC 8391 SHAKE128, SP 800-208 SHAKE256).
 
 ## Reproduce
 

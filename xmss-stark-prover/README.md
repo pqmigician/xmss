@@ -5,7 +5,7 @@ WHIR (vendored in [`third_party/leanvm-prover`](../third_party/leanvm-prover)). 
 not done yet.
 
 ```rust
-use xmss_stark_prover::{prove, prove_batch, verify, verify_batch};
+use xmss_stark_prover::{prove, prove_batch, prove_filled, verify, verify_batch};
 
 let (statement, proof) = prove(&verifying_key, message, signature)?;
 verify(&statement, &proof)?;
@@ -13,6 +13,9 @@ verify(&statement, &proof)?;
 // Many signatures (any keys and messages) in one proof:
 let (statements, proof, timings) = prove_batch(&[(&vk, msg, sig), /* ... */])?;
 verify_batch(&statements, &proof)?;
+
+// As many as fit in 2^19 permutations (a prefix of `queue`; about 138 signatures):
+let (statements, proof, _) = prove_filled(&queue, 19)?;
 ```
 
 **What is proved.** For each [`Statement`] (parameter set, public key, message, leaf index,
