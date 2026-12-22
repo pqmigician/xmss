@@ -32,7 +32,9 @@ pub mod params;
 mod tree;
 
 use crate::engine::{Engine, verify};
-use crate::hash::{HashSuite, Sha256Suite, Sha512Suite, Shake128Suite, Shake256Suite, Shake256n32Suite};
+use crate::hash::{
+    HashSuite, Sha256Suite, Sha512Suite, Shake128Suite, Shake256Suite, Shake256n32Suite,
+};
 pub use crate::params::{HashFunction, Params, Variant};
 use ::core::fmt;
 
@@ -211,7 +213,9 @@ impl SigningKey {
             HashFunction::Sha2_512 => Inner::Sha512(Engine::new(params, seed, c, next_index)),
             HashFunction::Shake128 => Inner::Shake128(Engine::new(params, seed, c, next_index)),
             HashFunction::Shake256 => Inner::Shake256(Engine::new(params, seed, c, next_index)),
-            HashFunction::Shake256_256 => Inner::Shake256n32(Engine::new(params, seed, c, next_index)),
+            HashFunction::Shake256_256 => {
+                Inner::Shake256n32(Engine::new(params, seed, c, next_index))
+            }
         };
         let sk = SigningKey {
             params,

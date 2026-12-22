@@ -40,7 +40,11 @@ fn matches_independent_implementation() {
         .collect();
     let sets: std::collections::BTreeSet<&str> =
         lines.iter().map(|l| l.split(' ').next().unwrap()).collect();
-    assert_eq!(sets.len(), 35, "every RFC and SP 800-208 set with tree height <= 10");
+    assert_eq!(
+        sets.len(),
+        35,
+        "every RFC and SP 800-208 set with tree height <= 10"
+    );
     assert_eq!(lines.len(), 35 * 4);
 
     let threads = std::thread::available_parallelism().map_or(4, |n| n.get());

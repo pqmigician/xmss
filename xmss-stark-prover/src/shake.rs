@@ -39,7 +39,13 @@ fn shake_32(rate: usize, data: &[u8]) -> [u8; 32] {
 }
 
 /// `H_msg(R, root, idx, M) = SHAKE(toByte(2, 32) ‖ R ‖ root ‖ toByte(idx, 32) ‖ M, 256)`.
-pub(crate) fn h_msg(params: Params, r: &[u8; 32], root: &[u8; 32], idx: u64, msg: &[u8]) -> [u8; 32] {
+pub(crate) fn h_msg(
+    params: Params,
+    r: &[u8; 32],
+    root: &[u8; 32],
+    idx: u64,
+    msg: &[u8],
+) -> [u8; 32] {
     let mut data = Vec::with_capacity(128 + msg.len());
     let mut prefix = [0u8; 32];
     prefix[31] = 2;

@@ -393,7 +393,11 @@ fn bench(imp: &str, p: Params, sigs: u64, verifies: usize, threads: usize) {
                             let d = t.elapsed();
                             let idx = sig.index(p);
                             // Keep only the signatures that will be verified.
-                            let bytes = if (idx as usize) < keep { sig.into_bytes() } else { Vec::new() };
+                            let bytes = if (idx as usize) < keep {
+                                sig.into_bytes()
+                            } else {
+                                Vec::new()
+                            };
                             out.push((idx, d, bytes));
                         }
                         out

@@ -200,7 +200,12 @@ impl Params {
     /// `"XMSSMT-SHAKE_32/2_256"`, gives the matching [`Params::custom`] set
     /// (OID 0) under that name.
     pub fn from_name(name: &str) -> Option<Self> {
-        if let Some(p) = ALL.iter().chain(SP800_208).copied().find(|p| p.name == name) {
+        if let Some(p) = ALL
+            .iter()
+            .chain(SP800_208)
+            .copied()
+            .find(|p| p.name == name)
+        {
             return Some(p);
         }
         let (mt, rest) = if let Some(r) = name.strip_prefix("XMSSMT-") {
@@ -357,11 +362,17 @@ mod tests {
             assert_eq!(p.n(), 32);
         }
         // Same sizes as the n = 32 RFC sets.
-        assert_eq!(XMSSMT_SHAKE256_40_2_256.signature_bytes(), XMSSMT_SHAKE_40_2_256.signature_bytes());
+        assert_eq!(
+            XMSSMT_SHAKE256_40_2_256.signature_bytes(),
+            XMSSMT_SHAKE_40_2_256.signature_bytes()
+        );
         assert_eq!(XMSSMT_SHAKE256_40_2_256.oid(), 0x2b);
         // A custom height on SHAKE256/256.
         let p = Params::from_name("XMSSMT-SHAKE256_32/2_256").unwrap();
-        assert_eq!((p.hash(), p.height(), p.oid()), (HashFunction::Shake256_256, 32, 0));
+        assert_eq!(
+            (p.hash(), p.height(), p.oid()),
+            (HashFunction::Shake256_256, 32, 0)
+        );
     }
 
     #[test]
