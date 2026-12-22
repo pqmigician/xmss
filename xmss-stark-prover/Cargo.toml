@@ -1,0 +1,23 @@
+[package]
+name = "xmss-stark-prover"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "STARK proofs of XMSS / XMSS^MT signature verification (work in progress)"
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+publish = false
+
+[dependencies]
+xmss-signer = { path = "../xmss-signer" }
+keccak_gkr = { package = "experimental_keccak_gkr", path = "../third_party/leanvm-prover/crates/keccak_gkr" }
+pcs = { package = "experimental_pcs", path = "../third_party/leanvm-prover/crates/pcs" }
+primitives = { package = "experimental_primitives", path = "../third_party/leanvm-prover/crates/primitives" }
+parallel = { package = "experimental_parallel", path = "../third_party/leanvm-prover/crates/parallel" }
+verifier.workspace = true
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+xmss-signer = { path = "../xmss-signer", features = ["multithread"] }
