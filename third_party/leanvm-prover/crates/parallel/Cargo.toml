@@ -1,0 +1,17 @@
+[package]
+name = "experimental_parallel"
+version.workspace = true
+edition.workspace = true
+publish = false
+license = "MIT OR Apache-2.0"
+description = "Fixed-size heterogeneous thread pool for flat data-parallel kernels (vendored from leanVM fdb317982)"
+
+[lints]
+workspace = true
+
+[dependencies.verifier]
+workspace = true
+
+# xmss workspace: restored from leanVM (recursion.fast dropped it; its build is Linux-only).
+[target.'cfg(target_os = "macos")'.dependencies]
+libc = "0.2"

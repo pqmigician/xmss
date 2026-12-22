@@ -1,0 +1,22 @@
+[package]
+name = "experimental_primitives"
+version.workspace = true
+edition.workspace = true
+publish = false
+license = "MIT OR Apache-2.0"
+
+[lints]
+workspace = true
+
+[dependencies]
+rand = { version = "0.9", optional = true, default-features = false, features = ["std", "std_rng"] }
+keccak256.workspace = true
+parallel = { package = "experimental_parallel", path = "../parallel" }
+fiat_shamir_prover.workspace = true
+
+[features]
+# leanVM's test-only helpers (rand); never enabled here.
+test-util = ["dep:rand"]
+
+[dev-dependencies]
+experimental_primitives = { path = ".", features = ["test-util"] }
